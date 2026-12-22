@@ -56,3 +56,31 @@ exports.deleteAll = (req, res) => {
     .then(() => res.json({ message: "All pricelists deleted." }))
     .catch((err) => res.status(500).json({ message: err.message }));
 };
+
+exports.getMinPrice = (req, res) => {
+  const { QueryTypes } = db.Sequelize;
+  db.sequelize
+    .query(
+      "SELECT MIN(price) AS min_price FROM pricelistitems WHERE pricelist_id = :id",
+      { replacements: { id: req.params.id }, type: QueryTypes.SELECT }
+    )
+    .then((result) => {
+      if (!result.length || result[0].min_price === null) {
+        return res.status(404).json({ message: "PriceList has no items." });
+      }
+      return res.json(result[0]);
+    })
+    .catch((err) => res.status(500).json({ message: err.message }));
+};
+
+exports.getItems = (req, res) => {
+  const { QueryTypes } = db.Sequelize;
+  db.sequelize
+    .query(
+      "SELECT pi.id AS item_id, pi.price AS price, t.name AS tutor_name FROM pricelistitems pi " +
+        "JOIN tutors t ON pi.tutor_id = t.id WHERE pi.pricelist_id = :id ORDER BY pi.price ASC",
+      { replacements: { id: req.params.id }, type: QueryTypes.SELECT }
+    )
+    .then((items) => res.json(items))
+    .catch((err) => res.status(500).json({ message: err.message }));
+};

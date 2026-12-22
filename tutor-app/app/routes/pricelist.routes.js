@@ -99,4 +99,40 @@ router.get("/:id", pricelistController.findOne);
 router.put("/:id", pricelistController.update);
 router.delete("/:id", pricelistController.delete);
 
+/**
+ * @openapi
+ * /api/pricelists/{id}/minprice:
+ *   get:
+ *     tags: [PriceLists]
+ *     summary: Raw-запрос: минимальная цена в прайс-листе
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Минимальная цена
+ */
+router.get("/:id/minprice", pricelistController.getMinPrice);
+
+/**
+ * @openapi
+ * /api/pricelists/{id}/items:
+ *   get:
+ *     tags: [PriceLists]
+ *     summary: Raw-запрос: позиции прайс-листа с названиями репетиторов
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Список позиций
+ */
+router.get("/:id/items", pricelistController.getItems);
+
 module.exports = router;

@@ -99,4 +99,76 @@ router.get("/:id", tutorController.findOne);
 router.put("/:id", tutorController.update);
 router.delete("/:id", tutorController.delete);
 
+/**
+ * @openapi
+ * /api/tutors/{id}/subjectname:
+ *   get:
+ *     tags: [Tutors]
+ *     summary: Raw-запрос: получить название предмета репетитора
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Название предмета
+ */
+router.get("/:id/subjectname", tutorController.getSubjectName);
+
+/**
+ * @openapi
+ * /api/tutors/{id}/subject:
+ *   get:
+ *     tags: [Tutors]
+ *     summary: Raw-запрос с маппингом на модель Subject
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Объект предмета
+ */
+router.get("/:id/subject", tutorController.getSubject);
+
+/**
+ * @openapi
+ * /api/tutors/{id}/orders:
+ *   get:
+ *     tags: [Tutors]
+ *     summary: Raw-запрос: заказы репетитора
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Список заказов
+ */
+router.get("/:id/orders", tutorController.getOrders);
+
+/**
+ * @openapi
+ * /api/tutors/{id}/statistics:
+ *   get:
+ *     tags: [Tutors]
+ *     summary: Raw-запрос: статистика репетитора (заказы, уроки, выручка)
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Агрегированная статистика
+ */
+router.get("/:id/statistics", tutorController.getStatistics);
+
 module.exports = router;

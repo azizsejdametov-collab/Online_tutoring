@@ -59,3 +59,16 @@ exports.deleteAll = (req, res) => {
     .then(() => res.json({ message: "All orders deleted." }))
     .catch((err) => res.status(500).json({ message: err.message }));
 };
+
+exports.getSummary = (req, res) => {
+  const { QueryTypes } = db.Sequelize;
+  db.sequelize
+    .query(
+      "SELECT COUNT(*) AS items_count, COALESCE(SUM(oi.lesson_count), 0) AS lessons_total, " +
+        "COALESCE(SUM(oi.lesson_count * oi.price), 0) AS total_price " +
+        "FROM orderitems oi WHERE oi.order_id = :id",
+      { replacements: { id: req.params.id }, type: QueryTypes.SELECT }
+    )
+    .then((result) => res.json(result[0]))
+    .catch((err) => res.status(500).json({ message: err.message }));
+};

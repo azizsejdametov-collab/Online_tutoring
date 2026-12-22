@@ -59,3 +59,14 @@ exports.deleteAll = (req, res) => {
     .then(() => res.json({ message: "All subjects deleted." }))
     .catch((err) => res.status(500).json({ message: err.message }));
 };
+
+exports.getTutors = (req, res) => {
+  const { QueryTypes } = db.Sequelize;
+  db.sequelize
+    .query("SELECT * FROM tutors WHERE subject_id = :subjectId", {
+      replacements: { subjectId: req.params.id },
+      type: QueryTypes.SELECT
+    })
+    .then((tutors) => res.json(tutors))
+    .catch((err) => res.status(500).json({ message: err.message }));
+};

@@ -99,4 +99,22 @@ router.get("/:id", orderController.findOne);
 router.put("/:id", orderController.update);
 router.delete("/:id", orderController.delete);
 
+/**
+ * @openapi
+ * /api/orders/{id}/summary:
+ *   get:
+ *     tags: [Orders]
+ *     summary: Raw-запрос: сводка заказа (позиции, уроки, сумма)
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Сводка заказа
+ */
+router.get("/:id/summary", orderController.getSummary);
+
 module.exports = router;
