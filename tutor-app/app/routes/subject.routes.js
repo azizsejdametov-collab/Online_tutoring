@@ -104,7 +104,7 @@ router.delete("/:id", subjectController.delete);
  * /api/subjects/{id}/tutors:
  *   get:
  *     tags: [Subjects]
- *     summary: Raw-запрос: получить репетиторов предмета
+ *     summary: "Raw-запрос: получить репетиторов предмета"
  *     parameters:
  *       - in: path
  *         name: id

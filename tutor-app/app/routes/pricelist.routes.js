@@ -104,7 +104,7 @@ router.delete("/:id", pricelistController.delete);
  * /api/pricelists/{id}/minprice:
  *   get:
  *     tags: [PriceLists]
- *     summary: Raw-запрос: минимальная цена в прайс-листе
+ *     summary: "Raw-запрос: минимальная цена в прайс-листе"
  *     parameters:
  *       - in: path
  *         name: id
@@ -122,7 +122,7 @@ router.get("/:id/minprice", pricelistController.getMinPrice);
  * /api/pricelists/{id}/items:
  *   get:
  *     tags: [PriceLists]
- *     summary: Raw-запрос: позиции прайс-листа с названиями репетиторов
+ *     summary: "Raw-запрос: позиции прайс-листа с названиями репетиторов"
  *     parameters:
  *       - in: path
  *         name: id

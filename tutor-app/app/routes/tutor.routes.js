@@ -104,7 +104,7 @@ router.delete("/:id", tutorController.delete);
  * /api/tutors/{id}/subjectname:
  *   get:
  *     tags: [Tutors]
- *     summary: Raw-запрос: получить название предмета репетитора
+ *     summary: "Raw-запрос: получить название предмета репетитора"
  *     parameters:
  *       - in: path
  *         name: id
@@ -140,7 +140,7 @@ router.get("/:id/subject", tutorController.getSubject);
  * /api/tutors/{id}/orders:
  *   get:
  *     tags: [Tutors]
- *     summary: Raw-запрос: заказы репетитора
+ *     summary: "Raw-запрос: заказы репетитора"
  *     parameters:
  *       - in: path
  *         name: id
@@ -158,7 +158,7 @@ router.get("/:id/orders", tutorController.getOrders);
  * /api/tutors/{id}/statistics:
  *   get:
  *     tags: [Tutors]
- *     summary: Raw-запрос: статистика репетитора (заказы, уроки, выручка)
+ *     summary: "Raw-запрос: статистика репетитора (заказы, уроки, выручка)"
  *     parameters:
  *       - in: path
  *         name: id

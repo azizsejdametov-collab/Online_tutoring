@@ -104,7 +104,7 @@ router.delete("/:id", orderController.delete);
  * /api/orders/{id}/summary:
  *   get:
  *     tags: [Orders]
- *     summary: Raw-запрос: сводка заказа (позиции, уроки, сумма)
+ *     summary: "Raw-запрос: сводка заказа (позиции, уроки, сумма)"
  *     parameters:
  *       - in: path
  *         name: id
