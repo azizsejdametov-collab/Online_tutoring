@@ -1,6 +1,6 @@
 # Online Tutoring — сервис онлайн-репетиторства
 
-Учебный проект, демонстрирующий взаимодействие веб-приложения на **Node.js (Express)** с базой данных **PostgreSQL** через ORM **Sequelize**. Проект посвящён теме «Онлайн-репетиторство» и содержит базу данных из 6 таблиц, REST API для всех сущностей, документацию Swagger и готовую Docker-среду.
+Учебный проект, демонстрирующий взаимодействие веб-приложения на **Node.js (Express)** с базой данных **PostgreSQL** через ORM **Sequelize**. Проект посвящён теме «Онлайн-репетиторство» и содержит базу данных из 8 таблиц (пользователи, предметы, профили репетиторов, предметы репетиторов, слоты расписания, занятия, оплаты, отзывы), REST API для всех сущностей, документацию Swagger и готовую Docker-среду.
 
 ## Содержание
 
@@ -18,16 +18,18 @@
 
 ## О проекте
 
-**Online Tutoring** — учебный сервис для подбора репетиторов и оформления занятий. Проект реализован в рамках лабораторных работ 8–14 по дисциплине «Разработка веб-приложений».
+**Online Tutoring** — учебный сервис для подбора репетиторов и бронирования занятий.
 
 Что умеет проект:
 
-- хранит иерархию предметов (категорий) — от «Школьные предметы» до «Подготовка к ЕГЭ»;
-- хранит карточки репетиторов, привязанных к предметам;
-- ведёт прайс-листы с ценами на занятия каждого репетитора;
-- оформляет заказы учеников с позициями (репетитор, количество занятий, цена);
+- хранит пользователей (ученики и репетиторы) с ролями, контактами и датой регистрации;
+- хранит профили репетиторов: описание, стаж, ставку в час, признак подтверждения;
+- связывает репетиторов с предметами (многие-ко-многим через таблицу `tutorsubjects`);
+- ведёт расписание репетитора: слоты с временем начала и окончания и признаком занятости;
+- записывает учеников на занятия (занятие ссылается на слот, ученика, репетитора и предмет);
+- фиксирует оплаты занятий и отзывы учеников с оценкой и комментарием;
 - предоставляет REST API (CRUD) для всех сущностей;
-- выполняет raw-запросы к БД с параметризацией и маппингом на модели;
+- выполняет raw-запросы к БД с параметризацией;
 - документирует API через Swagger UI;
 - разворачивается одной командой Docker Compose (PostgreSQL + Node.js).
 
@@ -37,60 +39,80 @@
 
 ```mermaid
 erDiagram
-    SUBJECTS ||--o{ SUBJECTS : "parent_id"
-    SUBJECTS ||--o{ TUTORS : "subject_id"
-    PRICELISTS ||--o{ PRICELISTITEMS : "pricelist_id"
-    TUTORS ||--o{ PRICELISTITEMS : "tutor_id"
-    ORDERS ||--o{ ORDERITEMS : "order_id"
-    TUTORS ||--o{ ORDERITEMS : "tutor_id"
+    USERS ||--o| TUTORPROFILES : "user_id"
+    TUTORPROFILES ||--o{ TUTORSUBJECTS : "tutor_id"
+    SUBJECTS ||--o{ TUTORSUBJECTS : "subject_id"
+    TUTORPROFILES ||--o{ SCHEDULES : "tutor_id"
+    SUBJECTS ||--o{ SCHEDULES : "subject_id"
+    SCHEDULES ||--o| LESSONS : "slot_id"
+    USERS ||--o{ LESSONS : "student_id"
+    TUTORPROFILES ||--o{ LESSONS : "tutor_id"
+    SUBJECTS ||--o{ LESSONS : "subject_id"
+    LESSONS ||--o| PAYMENTS : "lesson_id"
+    USERS ||--o{ PAYMENTS : "student_id"
+    LESSONS ||--o| REVIEWS : "lesson_id"
+    USERS ||--o{ REVIEWS : "student_id"
+    TUTORPROFILES ||--o{ REVIEWS : "tutor_id"
 
+    USERS {
+        int id PK
+        string full_name
+        string email
+        string phone
+        string role
+        timestamp registered_at
+    }
     SUBJECTS {
         int id PK
         string name
-        int parent_id FK
-        timestamp created_at
-        timestamp updated_at
-    }
-    TUTORS {
-        int id PK
-        string name
         string description
+    }
+    TUTORPROFILES {
+        int id PK
+        int user_id FK
+        text about
+        int experience_years
+        decimal hourly_rate
+        boolean is_verified
+    }
+    TUTORSUBJECTS {
+        int id PK
+        int tutor_id FK
         int subject_id FK
-        timestamp created_at
-        timestamp updated_at
     }
-    PRICELISTS {
+    SCHEDULES {
         int id PK
-        string name
-        timestamp start_date
-        timestamp end_date
-        timestamp created_at
-        timestamp updated_at
-    }
-    PRICELISTITEMS {
-        int id PK
-        int pricelist_id FK
         int tutor_id FK
-        decimal price
-        timestamp created_at
-        timestamp updated_at
+        int subject_id FK
+        timestamp start_time
+        timestamp end_time
+        boolean is_booked
     }
-    ORDERS {
+    LESSONS {
         int id PK
-        string student_name
-        timestamp order_date
+        int slot_id FK
+        int student_id FK
+        int tutor_id FK
+        int subject_id FK
         string status
-        timestamp created_at
-        timestamp updated_at
+        string conference_link
     }
-    ORDERITEMS {
+    PAYMENTS {
         int id PK
-        int order_id FK
+        int lesson_id FK
+        int student_id FK
+        decimal amount
+        timestamp paid_at
+        string status
+    }
+    REVIEWS {
+        int id PK
+        int lesson_id FK
+        int student_id FK
         int tutor_id FK
-        int lesson_count
-        decimal price
+        int rating
+        text comment
         timestamp created_at
-        timestamp updated_at
     }
 ```
 
@@ -98,24 +120,51 @@ erDiagram
 
 | Таблица | Назначение | Внешние ключи |
 |---|---|---|
-| `subjects` | Предметы (иерархические категории) | `parent_id` → `subjects.id` |
-| `tutors` | Репетиторы | `subject_id` → `subjects.id` |
-| `pricelists` | Прайс-листы | — |
-| `pricelistitems` | Цены репетиторов в прайс-листе | `pricelist_id` → `pricelists.id`, `tutor_id` → `tutors.id` |
-| `orders` | Заказы учеников | — |
-| `orderitems` | Позиции заказа (занятия) | `order_id` → `orders.id`, `tutor_id` → `tutors.id` |
+| `users` | Пользователи (ученики и репетиторы) | — |
+| `subjects` | Предметы | — |
+| `tutorprofiles` | Профили репетиторов | `user_id` → `users.id` |
+| `tutorsubjects` | Предметы репетитора (многие-ко-многим) | `tutor_id` → `tutorprofiles.id`, `subject_id` → `subjects.id` |
+| `schedules` | Слоты расписания репетитора | `tutor_id` → `tutorprofiles.id`, `subject_id` → `subjects.id` |
+| `lessons` | Занятия (запись ученика на слот) | `slot_id` → `schedules.id`, `student_id` → `users.id`, `tutor_id` → `tutorprofiles.id`, `subject_id` → `subjects.id` |
+| `payments` | Оплаты занятий | `lesson_id` → `lessons.id`, `student_id` → `users.id` |
+| `reviews` | Отзывы учеников о репетиторах | `lesson_id` → `lessons.id`, `student_id` → `users.id`, `tutor_id` → `tutorprofiles.id` |
 
-Связи «один ко многим» описаны в `tutor-app/app/models/references.model.js`:
+Связи описаны в `tutor-app/app/models/references.model.js`:
 
 ```js
-Subject.hasMany(Tutor);
-Tutor.belongsTo(Subject);
+User.hasOne(TutorProfile, { foreignKey: "user_id", onDelete: "CASCADE" });
+TutorProfile.belongsTo(User, { foreignKey: "user_id" });
 
-PriceList.hasMany(PriceListItem);
-PriceListItem.belongsTo(PriceList);
+TutorProfile.hasMany(TutorSubject, { foreignKey: "tutor_id", onDelete: "CASCADE" });
+TutorSubject.belongsTo(TutorProfile, { foreignKey: "tutor_id" });
+Subject.hasMany(TutorSubject, { foreignKey: "subject_id", onDelete: "CASCADE" });
+TutorSubject.belongsTo(Subject, { foreignKey: "subject_id" });
 
-Order.hasMany(OrderItem);
-OrderItem.belongsTo(Order);
+TutorProfile.hasMany(Schedule, { foreignKey: "tutor_id", onDelete: "CASCADE" });
+Schedule.belongsTo(TutorProfile, { foreignKey: "tutor_id" });
+Subject.hasMany(Schedule, { foreignKey: "subject_id" });
+Schedule.belongsTo(Subject, { foreignKey: "subject_id" });
+
+Schedule.hasOne(Lesson, { foreignKey: "slot_id", onDelete: "CASCADE" });
+Lesson.belongsTo(Schedule, { foreignKey: "slot_id" });
+User.hasMany(Lesson, { as: "studentLessons", foreignKey: "student_id" });
+Lesson.belongsTo(User, { as: "student", foreignKey: "student_id" });
+TutorProfile.hasMany(Lesson, { foreignKey: "tutor_id" });
+Lesson.belongsTo(TutorProfile, { foreignKey: "tutor_id" });
+Subject.hasMany(Lesson, { foreignKey: "subject_id" });
+Lesson.belongsTo(Subject, { foreignKey: "subject_id" });
+
+Lesson.hasOne(Payment, { foreignKey: "lesson_id", onDelete: "CASCADE" });
+Payment.belongsTo(Lesson, { foreignKey: "lesson_id" });
+User.hasMany(Payment, { foreignKey: "student_id" });
+Payment.belongsTo(User, { foreignKey: "student_id" });
+
+Lesson.hasOne(Review, { foreignKey: "lesson_id", onDelete: "CASCADE" });
+Review.belongsTo(Lesson, { foreignKey: "lesson_id" });
+User.hasMany(Review, { as: "studentReviews", foreignKey: "student_id" });
+Review.belongsTo(User, { as: "student", foreignKey: "student_id" });
+TutorProfile.hasMany(Review, { foreignKey: "tutor_id" });
+Review.belongsTo(TutorProfile, { foreignKey: "tutor_id" });
 ```
 
 ## Технологии
@@ -134,6 +183,13 @@ OrderItem.belongsTo(Order);
 git clone https://github.com/azizsejdametov-collab/Online_tutoring.git
 cd Online_tutoring
 cp .env.sample .env
+docker compose up -d --build
+```
+
+Если база данных была создана под старую версию схемы, пересоздайте её:
+
+```bash
+docker compose down -v
 docker compose up -d --build
 ```
 
@@ -167,32 +223,42 @@ docker compose ps
 
 | Ресурс | Маршрут | Методы |
 |---|---|---|
-| Предметы | `/api/subjects` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET/:id/tutors` |
-| Репетиторы | `/api/tutors` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET/:id/subjectname`, `GET/:id/subject`, `GET/:id/orders`, `GET/:id/statistics` |
-| Прайс-листы | `/api/pricelists` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET/:id/minprice`, `GET/:id/items` |
-| Позиции прайс-листов | `/api/pricelistitems` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
-| Заказы | `/api/orders` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET/:id/summary` |
-| Позиции заказов | `/api/orderitems` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
+| Пользователи | `/api/users` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
+| Предметы | `/api/subjects` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
+| Профили репетиторов | `/api/tutorprofiles` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
+| Предметы репетиторов | `/api/tutorsubjects` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id` |
+| Слоты расписания | `/api/schedules` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET /tutor/:tutorId/free` |
+| Занятия | `/api/lessons` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET /student/:studentId` |
+| Оплаты | `/api/payments` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET /student/:studentId/summary` |
+| Отзывы | `/api/reviews` | `GET`, `POST`, `DELETE`, `GET/:id`, `PUT/:id`, `DELETE/:id`, `GET /tutor/:tutorId/rating` |
 
 Пример создания предмета:
 
 ```bash
 curl -X POST http://localhost:6868/api/subjects \
   -H "Content-Type: application/json" \
-  -d '{"name":"Математика","parent_id":1}'
+  -d '{"name":"Математика","description":"Школьная программа"}'
 ```
 
-Пример raw-запроса — получение названия предмета репетитора:
+Пример создания пользователя:
 
 ```bash
-curl http://localhost:6868/api/tutors/1/subjectname
-# {"name":"Математика"}
+curl -X POST http://localhost:6868/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"full_name":"Иванов Иван","email":"ivanov@example.com","phone":"+7 900 000-00-00","role":"student"}'
 ```
 
-Пример raw-запроса с маппингом на модель `Subject`:
+Пример raw-запроса — свободные слоты репетитора:
 
 ```bash
-curl http://localhost:6868/api/tutors/1/subject
+curl http://localhost:6868/api/schedules/tutor/1/free
+```
+
+Пример raw-запроса — средняя оценка репетитора:
+
+```bash
+curl http://localhost:6868/api/reviews/tutor/1/rating
+# {"average_rating":"4.80","reviews_count":5}
 ```
 
 ## Структура проекта
@@ -211,17 +277,19 @@ Online_tutoring/
 │       │   └── db.config.js    # подключение Sequelize к PostgreSQL
 │       ├── models/
 │       │   ├── index.js        # инициализация Sequelize, define.underscored
+│       │   ├── user.model.js
 │       │   ├── subject.model.js
-│       │   ├── tutor.model.js
-│       │   ├── pricelist.model.js
-│       │   ├── pricelistitem.model.js
-│       │   ├── order.model.js
-│       │   ├── orderitem.model.js
+│       │   ├── tutorprofile.model.js
+│       │   ├── tutorsubject.model.js
+│       │   ├── schedule.model.js
+│       │   ├── lesson.model.js
+│       │   ├── payment.model.js
+│       │   ├── review.model.js
 │       │   └── references.model.js  # связи между сущностями
 │       ├── controllers/        # CRUD + raw-запросы
 │       └── routes/             # маршруты + JSDoc-описания Swagger
 ├── docs/                       # дополнительные материалы
-└── screenshots/                # скриншоты ключевых моментов
+└── screenshots/                # скриншоты
 ```
 
 ## Документация
@@ -251,16 +319,3 @@ Online_tutoring/
 - Фреймворк [Sequelize](https://sequelize.org/) и [Express](https://expressjs.com/)
 - [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc) и [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express)
 - Материалы лабораторных работ 8–14
-
-
----
-
-## Скриншоты
-
-![Swagger UI](screenshots/swagger-ui.jpeg)
-
-![Таблицы и внешние ключи БД](screenshots/db-tables.png)
-
-![Схема таблицы subjects](screenshots/db-schema-subjects.png)
-
-![Проверка API в Postman](screenshots/postman-subjects-tutors.png)
