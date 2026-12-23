@@ -4,25 +4,20 @@ const Subject = db.Subject;
 exports.create = (req, res) => {
   Subject.create({
     name: req.body.name,
-    parent_id: req.body.parent_id !== undefined ? req.body.parent_id : null
+    description: req.body.description
   })
     .then((subject) => res.status(201).json(subject))
     .catch((err) => res.status(400).json({ message: err.message }));
 };
 
 exports.findAll = (req, res) => {
-  Subject.findAll({
-    attributes: ["id", "name", "parent_id", "createdAt", "updatedAt"],
-    include: [{ model: Subject, as: "children", attributes: ["id", "name", "parent_id"] }]
-  })
+  Subject.findAll()
     .then((subjects) => res.json(subjects))
     .catch((err) => res.status(500).json({ message: err.message }));
 };
 
 exports.findOne = (req, res) => {
-  Subject.findByPk(req.params.id, {
-    include: [{ model: Subject, as: "children", attributes: ["id", "name", "parent_id"] }]
-  })
+  Subject.findByPk(req.params.id)
     .then((subject) => {
       if (subject) return res.json(subject);
       return res.status(404).json({ message: "Subject not found." });
@@ -37,7 +32,7 @@ exports.update = (req, res) => {
 
       subject.set({
         name: req.body.name !== undefined ? req.body.name : subject.name,
-        parent_id: req.body.parent_id !== undefined ? req.body.parent_id : subject.parent_id
+        description: req.body.description !== undefined ? req.body.description : subject.description
       });
 
       return subject.save().then(() => res.json(subject));
@@ -55,18 +50,7 @@ exports.delete = (req, res) => {
 };
 
 exports.deleteAll = (req, res) => {
-  Subject.destroy({ where: {}, cascade: true })
+  Subject.destroy({ where: {} })
     .then(() => res.json({ message: "All subjects deleted." }))
-    .catch((err) => res.status(500).json({ message: err.message }));
-};
-
-exports.getTutors = (req, res) => {
-  const { QueryTypes } = db.Sequelize;
-  db.sequelize
-    .query("SELECT * FROM tutors WHERE subject_id = :subjectId", {
-      replacements: { subjectId: req.params.id },
-      type: QueryTypes.SELECT
-    })
-    .then((tutors) => res.json(tutors))
     .catch((err) => res.status(500).json({ message: err.message }));
 };
