@@ -6,7 +6,7 @@ const subjectController = require("../controllers/subject.controller.js");
  * @openapi
  * tags:
  *   name: Subjects
- *   description: Управление предметами (иерархические категории)
+ *   description: Управление предметами
  */
 
 /**
@@ -98,23 +98,5 @@ router.delete("/", subjectController.deleteAll);
 router.get("/:id", subjectController.findOne);
 router.put("/:id", subjectController.update);
 router.delete("/:id", subjectController.delete);
-
-/**
- * @openapi
- * /api/subjects/{id}/tutors:
- *   get:
- *     tags: [Subjects]
- *     summary: "Raw-запрос: получить репетиторов предмета"
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *     responses:
- *       200:
- *         description: Список репетиторов
- */
-router.get("/:id/tutors", subjectController.getTutors);
 
 module.exports = router;

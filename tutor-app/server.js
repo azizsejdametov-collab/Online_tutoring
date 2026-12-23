@@ -20,64 +20,93 @@ const swaggerOptions = {
     openapi: "3.0.0",
     info: {
       title: "Online Tutoring API",
-      version: "1.0.0",
-      description: "API сервиса онлайн-репетиторства: предметы, репетиторы, прайс-листы и заказы"
+      version: "2.0.0",
+      description: "API сервиса онлайн-репетиторства: пользователи, предметы, профили репетиторов, расписание, занятия, оплаты и отзывы"
     },
     servers: [{ url: "/" }],
     components: {
       schemas: {
+        UserInput: {
+          type: "object",
+          required: ["full_name", "email", "phone", "role"],
+          properties: {
+            full_name: { type: "string", example: "Иванов Иван Иванович" },
+            email: { type: "string", example: "ivanov@example.com" },
+            phone: { type: "string", example: "+7 900 000-00-00" },
+            role: { type: "string", example: "student" },
+            registered_at: { type: "string", format: "date-time" }
+          }
+        },
         SubjectInput: {
           type: "object",
           required: ["name"],
           properties: {
             name: { type: "string", example: "Математика" },
-            parent_id: { type: "integer", nullable: true, example: 1 }
+            description: { type: "string", example: "Школьная программа и подготовка к ЕГЭ" }
           }
         },
-        TutorInput: {
+        TutorProfileInput: {
           type: "object",
-          required: ["name"],
+          required: ["user_id", "hourly_rate"],
           properties: {
-            name: { type: "string", example: "Иванов Иван Иванович" },
-            description: { type: "string", example: "Подготовка к ЕГЭ" },
-            subject_id: { type: "integer", example: 2 }
+            user_id: { type: "integer", example: 2 },
+            about: { type: "string", example: "Подготовка к ЕГЭ, 10 лет опыта" },
+            experience_years: { type: "integer", example: 10 },
+            hourly_rate: { type: "number", example: 1800 },
+            is_verified: { type: "boolean", example: true }
           }
         },
-        PriceListInput: {
+        TutorSubjectInput: {
           type: "object",
-          required: ["name"],
+          required: ["tutor_id", "subject_id"],
           properties: {
-            name: { type: "string", example: "Прайс-лист 2026" },
-            start_date: { type: "string", format: "date-time", example: "2026-01-01T00:00:00.000Z" },
-            end_date: { type: "string", format: "date-time", example: "2026-12-31T23:59:59.000Z" }
-          }
-        },
-        PriceListItemInput: {
-          type: "object",
-          required: ["pricelist_id", "tutor_id", "price"],
-          properties: {
-            pricelist_id: { type: "integer", example: 1 },
             tutor_id: { type: "integer", example: 1 },
-            price: { type: "number", example: 1500 }
+            subject_id: { type: "integer", example: 1 }
           }
         },
-        OrderInput: {
+        ScheduleInput: {
           type: "object",
-          required: ["student_name"],
+          required: ["tutor_id", "subject_id", "start_time", "end_time"],
           properties: {
-            student_name: { type: "string", example: "Петров Пётр" },
-            order_date: { type: "string", format: "date-time", example: "2026-02-01T10:00:00.000Z" },
-            status: { type: "string", example: "active" }
-          }
-        },
-        OrderItemInput: {
-          type: "object",
-          required: ["order_id", "tutor_id", "lesson_count", "price"],
-          properties: {
-            order_id: { type: "integer", example: 1 },
             tutor_id: { type: "integer", example: 1 },
-            lesson_count: { type: "integer", example: 8 },
-            price: { type: "number", example: 1500 }
+            subject_id: { type: "integer", example: 1 },
+            start_time: { type: "string", format: "date-time", example: "2026-12-25T10:00:00.000Z" },
+            end_time: { type: "string", format: "date-time", example: "2026-12-25T11:00:00.000Z" },
+            is_booked: { type: "boolean", example: false }
+          }
+        },
+        LessonInput: {
+          type: "object",
+          required: ["slot_id", "student_id", "tutor_id", "subject_id"],
+          properties: {
+            slot_id: { type: "integer", example: 1 },
+            student_id: { type: "integer", example: 1 },
+            tutor_id: { type: "integer", example: 1 },
+            subject_id: { type: "integer", example: 1 },
+            status: { type: "string", example: "scheduled" },
+            conference_link: { type: "string", example: "https://meet.example.com/lesson-1" }
+          }
+        },
+        PaymentInput: {
+          type: "object",
+          required: ["lesson_id", "student_id", "amount"],
+          properties: {
+            lesson_id: { type: "integer", example: 1 },
+            student_id: { type: "integer", example: 1 },
+            amount: { type: "number", example: 1800 },
+            paid_at: { type: "string", format: "date-time" },
+            status: { type: "string", example: "pending" }
+          }
+        },
+        ReviewInput: {
+          type: "object",
+          required: ["lesson_id", "student_id", "tutor_id", "rating"],
+          properties: {
+            lesson_id: { type: "integer", example: 1 },
+            student_id: { type: "integer", example: 1 },
+            tutor_id: { type: "integer", example: 1 },
+            rating: { type: "integer", example: 5 },
+            comment: { type: "string", example: "Отличное объяснение материала" }
           }
         }
       }
@@ -93,19 +122,23 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to Online Tutoring application." });
 });
 
+const userRoutes = require("./app/routes/user.routes.js");
 const subjectRoutes = require("./app/routes/subject.routes.js");
-const tutorRoutes = require("./app/routes/tutor.routes.js");
-const pricelistRoutes = require("./app/routes/pricelist.routes.js");
-const pricelistitemRoutes = require("./app/routes/pricelistitem.routes.js");
-const orderRoutes = require("./app/routes/order.routes.js");
-const orderitemRoutes = require("./app/routes/orderitem.routes.js");
+const tutorprofileRoutes = require("./app/routes/tutorprofile.routes.js");
+const tutorsubjectRoutes = require("./app/routes/tutorsubject.routes.js");
+const scheduleRoutes = require("./app/routes/schedule.routes.js");
+const lessonRoutes = require("./app/routes/lesson.routes.js");
+const paymentRoutes = require("./app/routes/payment.routes.js");
+const reviewRoutes = require("./app/routes/review.routes.js");
 
+app.use("/api/users", userRoutes);
 app.use("/api/subjects", subjectRoutes);
-app.use("/api/tutors", tutorRoutes);
-app.use("/api/pricelists", pricelistRoutes);
-app.use("/api/pricelistitems", pricelistitemRoutes);
-app.use("/api/orders", orderRoutes);
-app.use("/api/orderitems", orderitemRoutes);
+app.use("/api/tutorprofiles", tutorprofileRoutes);
+app.use("/api/tutorsubjects", tutorsubjectRoutes);
+app.use("/api/schedules", scheduleRoutes);
+app.use("/api/lessons", lessonRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 const db = require("./app/models");
 db.sequelize
