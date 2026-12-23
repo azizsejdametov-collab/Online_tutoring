@@ -104,7 +104,7 @@ router.delete("/:id", scheduleController.delete);
  * /api/schedules/tutor/{tutorId}/free:
  *   get:
  *     tags: [Schedules]
- *     summary: Raw-запрос: свободные слоты репетитора
+ *     summary: "Raw-запрос: свободные слоты репетитора"
  *     parameters:
  *       - in: path
  *         name: tutorId

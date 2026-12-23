@@ -48,7 +48,7 @@ router.delete("/", reviewController.deleteAll);
  * /api/reviews/tutor/{tutorId}/rating:
  *   get:
  *     tags: [Reviews]
- *     summary: Raw-запрос: средняя оценка и количество отзывов репетитора
+ *     summary: "Raw-запрос: средняя оценка и количество отзывов репетитора"
  *     parameters:
  *       - in: path
  *         name: tutorId

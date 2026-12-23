@@ -48,7 +48,7 @@ router.delete("/", lessonController.deleteAll);
  * /api/lessons/student/{studentId}:
  *   get:
  *     tags: [Lessons]
- *     summary: Raw-запрос: занятия ученика с названием предмета и именем репетитора
+ *     summary: "Raw-запрос: занятия ученика с названием предмета и именем репетитора"
  *     parameters:
  *       - in: path
  *         name: studentId

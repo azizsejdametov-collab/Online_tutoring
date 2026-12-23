@@ -48,7 +48,7 @@ router.delete("/", paymentController.deleteAll);
  * /api/payments/student/{studentId}/summary:
  *   get:
  *     tags: [Payments]
- *     summary: Raw-запрос: сводка оплат ученика
+ *     summary: "Raw-запрос: сводка оплат ученика"
  *     parameters:
  *       - in: path
  *         name: studentId
