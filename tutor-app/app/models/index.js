@@ -22,12 +22,14 @@ const db = {};
 db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 
+db.User = require("./user.model.js")(sequelize, Sequelize);
 db.Subject = require("./subject.model.js")(sequelize, Sequelize);
-db.Tutor = require("./tutor.model.js")(sequelize, Sequelize);
-db.PriceList = require("./pricelist.model.js")(sequelize, Sequelize);
-db.PriceListItem = require("./pricelistitem.model.js")(sequelize, Sequelize);
-db.Order = require("./order.model.js")(sequelize, Sequelize);
-db.OrderItem = require("./orderitem.model.js")(sequelize, Sequelize);
+db.TutorProfile = require("./tutorprofile.model.js")(sequelize, Sequelize);
+db.TutorSubject = require("./tutorsubject.model.js")(sequelize, Sequelize);
+db.Schedule = require("./schedule.model.js")(sequelize, Sequelize);
+db.Lesson = require("./lesson.model.js")(sequelize, Sequelize);
+db.Payment = require("./payment.model.js")(sequelize, Sequelize);
+db.Review = require("./review.model.js")(sequelize, Sequelize);
 
 require("./references.model.js")(db);
 

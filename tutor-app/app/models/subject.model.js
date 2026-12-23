@@ -1,11 +1,11 @@
 module.exports = (sequelize, Sequelize) => {
   const Subject = sequelize.define("subject", {
     name: {
-      type: Sequelize.STRING,
+      type: Sequelize.STRING(50),
       allowNull: false
     },
-    parent_id: {
-      type: Sequelize.INTEGER
+    description: {
+      type: Sequelize.STRING(256)
     }
   });
 
